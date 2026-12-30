@@ -1,0 +1,42 @@
+services:
+  master:
+    build: .
+    container_name: mdfs-master
+    command: ["mdfs-master", "--host", "0.0.0.0", "--port", "9000", "--data", "/data/master", "--replication", "3"]
+    volumes:
+      - master-data:/data
+    ports:
+      - "9000:9000"
+
+  datanode1:
+    build: .
+    container_name: mdfs-datanode1
+    command: ["mdfs-datanode", "--host", "0.0.0.0", "--advertise", "datanode1", "--port", "9100", "--master", "master:9000", "--data", "/data/dn", "--id", "1"]
+    volumes:
+      - dn1-data:/data
+    depends_on:
+      - master
+
+  datanode2:
+    build: .
+    container_name: mdfs-datanode2
+    command: ["mdfs-datanode", "--host", "0.0.0.0", "--advertise", "datanode2", "--port", "9100", "--master", "master:9000", "--data", "/data/dn", "--id", "2"]
+    volumes:
+      - dn2-data:/data
+    depends_on:
+      - master
+
+  datanode3:
+    build: .
+    container_name: mdfs-datanode3
+    command: ["mdfs-datanode", "--host", "0.0.0.0", "--advertise", "datanode3", "--port", "9100", "--master", "master:9000", "--data", "/data/dn", "--id", "3"]
+    volumes:
+      - dn3-data:/data
+    depends_on:
+      - master
+
+volumes:
+  master-data:
+  dn1-data:
+  dn2-data:
+  dn3-data:

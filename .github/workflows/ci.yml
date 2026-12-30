@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Benchmark smoke
+        run: |
+          ./scripts/start_cluster.sh
+          ./build/benchmarks/mdfs-bench --master 127.0.0.1:9000 --mode latency --latency-kb 4 --ops 5
+          ./build/benchmarks/mdfs-bench --master 127.0.0.1:9000 --mode concurrent --clients 4 --files 8 --size-kb 16
+          ./scripts/stop_cluster.sh
